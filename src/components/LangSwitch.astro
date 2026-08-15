@@ -1,0 +1,39 @@
+---
+import { ui, type Locale } from "../config";
+import { homePath } from "../lib/site";
+
+interface Props {
+  lang: Locale;
+  htHref?: string;
+  frHref?: string;
+}
+
+const { lang, htHref = homePath("ht"), frHref = homePath("fr") } = Astro.props;
+const copy = ui[lang];
+---
+
+<nav class="lang-switch" aria-label={copy.switchLabel}>
+  {
+    lang === "ht" ? (
+      <span lang="ht" aria-current="true" title="Kreyòl">
+        HT
+      </span>
+    ) : (
+      <a href={htHref} hreflang="ht" lang="ht" title="Kreyòl">
+        HT
+      </a>
+    )
+  }
+  <span class="sep" aria-hidden="true">/</span>
+  {
+    lang === "fr" ? (
+      <span lang="fr" aria-current="true" title="Français">
+        FR
+      </span>
+    ) : (
+      <a href={frHref} hreflang="fr" lang="fr" title="Français">
+        FR
+      </a>
+    )
+  }
+</nav>

@@ -1,0 +1,33 @@
+---
+import { ui, type Locale } from "../config";
+import { formatDate, postPath, toIsoDate } from "../lib/site";
+import type { Post } from "../lib/posts";
+
+interface Props {
+  lang: Locale;
+  post: Post;
+  index: number;
+}
+
+const { lang, post, index } = Astro.props;
+const copy = ui[lang];
+const href = postPath(lang, post.data.slug);
+const n = String(index).padStart(2, "0");
+---
+
+<li>
+  <article class="entry">
+    <p class="index" aria-hidden="true">{n}</p>
+    <div>
+      <h3>
+        <a href={href}>{post.data.title}</a>
+      </h3>
+      <p class="summary">{post.data.description}</p>
+      <p class="meta">
+        <time datetime={toIsoDate(post.data.pubDate)}>{formatDate(post.data.pubDate, lang)}</time>
+        {" / "}
+        <a href={href}>{copy.read}</a>
+      </p>
+    </div>
+  </article>
+</li>

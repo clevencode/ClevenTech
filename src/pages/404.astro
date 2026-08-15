@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import { site, ui } from "../config";
+import { homePath } from "../lib/site";
+
+const copy = ui.ht;
+---
+
+<Base
+  lang="ht"
+  title={copy.notFoundTitle}
+  description={copy.notFoundBody}
+  canonicalPath="/404/"
+>
+  <section class="hero">
+    <p class="kicker">404 / HT</p>
+    <h1>{copy.notFoundTitle}</h1>
+    <p>{copy.notFoundBody}</p>
+    <p class="meta">
+      <a href={homePath("ht")} lang="ht">{site.name} — {ui.ht.home}</a>
+      {" / "}
+      <a href={homePath("fr")} lang="fr" hreflang="fr">{site.name} — {ui.fr.home}</a>
+    </p>
+  </section>
+</Base>

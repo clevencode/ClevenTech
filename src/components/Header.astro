@@ -1,0 +1,27 @@
+---
+import { site, type Locale } from "../config";
+import { homePath } from "../lib/site";
+import LangSwitch from "./LangSwitch.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+
+interface Props {
+  lang: Locale;
+  htHref: string;
+  frHref: string;
+  isHome?: boolean;
+}
+
+const { lang, htHref, frHref, isHome = false } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={homePath(lang)} aria-current={isHome ? "page" : undefined}>
+      {site.name}
+    </a>
+    <div class="tools">
+      <LangSwitch lang={lang} htHref={htHref} frHref={frHref} />
+      <ThemeSwitch lang={lang} />
+    </div>
+  </div>
+</header>

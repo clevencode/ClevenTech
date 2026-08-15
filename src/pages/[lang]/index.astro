@@ -1,0 +1,41 @@
+---
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import { isLocale, locales, site, ui, type Locale } from "../../config";
+import { getPosts } from "../../lib/posts";
+import { homePath, otherLocale } from "../../lib/site";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const langParam = Astro.params.lang;
+if (!langParam || !isLocale(langParam)) {
+  return Astro.redirect(homePath("ht"));
+}
+
+const lang = langParam as Locale;
+const copy = ui[lang];
+const posts = await getPosts(lang);
+---
+
+<Base
+  lang={lang}
+  title={site.name}
+  description={copy.tagline}
+  canonicalPath={homePath(lang)}
+  alternatePath={homePath(otherLocale(lang))}
+  isHome
+>
+  <section class="hero">
+    <p class="kicker">{site.name} / {lang.toUpperCase()}</p>
+    <h1>{copy.tagline}</h1>
+  </section>
+
+  <section class="feed" aria-labelledby="latest-heading">
+    <h2 id="latest-heading" class="feed-label">{copy.latest}</h2>
+    <ul class="list">
+      {posts.map((post, i) => <PostCard lang={lang} post={post} index={i + 1} />)}
+    </ul>
+  </section>
+</Base>

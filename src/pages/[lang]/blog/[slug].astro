@@ -1,0 +1,108 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import ShareLinks from "../../../components/ShareLinks.astro";
+import { isLocale, site, ui, type Locale } from "../../../config";
+import { getRelated, getTranslationHref, readingMinutes } from "../../../lib/posts";
+import { absoluteUrl, formatDate, homePath, postPath, toIsoDate } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { lang: post.data.lang, slug: post.data.slug },
+    props: { post },
+  }));
+}
+
+const langParam = Astro.params.lang;
+if (!langParam || !isLocale(langParam)) {
+  return Astro.redirect(homePath("ht"));
+}
+
+const lang = langParam as Locale;
+const { post } = Astro.props;
+const copy = ui[lang];
+const { Content } = await render(post);
+const minutes = readingMinutes(post.body ?? "");
+const translationHref = await getTranslationHref(post);
+const related = await getRelated(post);
+const path = postPath(lang, post.data.slug);
+const pageUrl = absoluteUrl(path);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  inLanguage: lang,
+  url: pageUrl,
+  mainEntityOfPage: pageUrl,
+  publisher: {
+    "@type": "Organization",
+    name: site.name,
+    url: site.url,
+  },
+};
+---
+
+<Base
+  lang={lang}
+  title={post.data.title}
+  description={post.data.description}
+  canonicalPath={path}
+  alternatePath={translationHref}
+  ogType="article"
+  publishedAt={post.data.pubDate}
+>
+  <article class="article">
+    <header class="article-head">
+      <div class="rail">
+        <nav class="meta" aria-label={copy.home}>
+          <a href={homePath(lang)}>{copy.home}</a>
+        </nav>
+        <p class="meta">
+          <time datetime={toIsoDate(post.data.pubDate)}>{formatDate(post.data.pubDate, lang)}</time>
+        </p>
+        <p class="meta">{minutes} {copy.minutes}</p>
+        {
+          post.data.tags.length > 0 && (
+            <p class="meta">
+              <span class="visually-hidden">{copy.tagsLabel}: </span>
+              {post.data.tags.join(" / ")}
+            </p>
+          )
+        }
+      </div>
+      <div class="article-lead">
+        <h1>{post.data.title}</h1>
+        <p class="lede">{post.data.description}</p>
+      </div>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <footer class="article-foot">
+      <ShareLinks
+        lang={lang}
+        title={post.data.title}
+        url={pageUrl}
+        translationHref={translationHref}
+      />
+      {
+        related.length > 0 && (
+          <section class="related" aria-labelledby="related-heading">
+            <h2 id="related-heading" class="feed-label">{copy.related}</h2>
+            <ul class="list">
+              {related.map((entry) => (
+                <li>
+                  <a href={postPath(lang, entry.data.slug)}>{entry.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </footer>
+  </article>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</Base>

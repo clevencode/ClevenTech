@@ -1,0 +1,16 @@
+---
+import { ui, type Locale } from "../config";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = ui[lang];
+---
+
+<nav class="lang-switch theme-switch" aria-label={copy.themeLabel}>
+  <button type="button" data-set-theme="light">{copy.themeLight}</button>
+  <span class="sep" aria-hidden="true">/</span>
+  <button type="button" data-set-theme="dark">{copy.themeDark}</button>
+</nav>

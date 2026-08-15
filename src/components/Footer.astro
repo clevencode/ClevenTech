@@ -1,0 +1,22 @@
+---
+import { site, ui, type Locale } from "../config";
+import { aboutPath, homePath } from "../lib/site";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = ui[lang];
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <nav class="footer-nav" aria-label={site.name}>
+      <a href={homePath(lang)}>{copy.home}</a>
+      <a href={aboutPath(lang)}>{copy.about}</a>
+    </nav>
+    <p class="footer-copy">{copy.footer}</p>
+    <p class="footer-name">{site.name}</p>
+  </div>
+</footer>

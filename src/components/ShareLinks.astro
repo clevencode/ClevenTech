@@ -1,0 +1,21 @@
+---
+import { ui, type Locale } from "../config";
+
+interface Props {
+  lang: Locale;
+  title: string;
+  url: string;
+  translationHref?: string;
+}
+
+const { lang, title, url, translationHref } = Astro.props;
+const copy = ui[lang];
+const wa = `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+---
+
+<nav class="share" aria-label={copy.shareLabel}>
+  <a href={wa} rel="noopener noreferrer" target="_blank">{copy.shareWhatsapp}</a>
+  <a href={fb} rel="noopener noreferrer" target="_blank">{copy.shareFacebook}</a>
+  {translationHref && <a href={translationHref} hreflang={lang === "ht" ? "fr" : "ht"}>{copy.otherLang}</a>}
+</nav>

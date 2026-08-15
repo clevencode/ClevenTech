@@ -1,0 +1,108 @@
+---
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import "../styles/global.css";
+import { site, ui, type Locale } from "../config";
+import { absoluteUrl, homePath, otherLocale } from "../lib/site";
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  alternatePath?: string;
+  ogType?: "website" | "article";
+  publishedAt?: Date;
+  isHome?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonicalPath,
+  alternatePath,
+  ogType = "website",
+  publishedAt,
+  isHome = false,
+} = Astro.props;
+
+const copy = ui[lang];
+const other = otherLocale(lang);
+const pageTitle = title === site.name ? site.name : `${title} · ${site.name}`;
+const canonical = absoluteUrl(canonicalPath);
+const alternate = absoluteUrl(alternatePath ?? homePath(other));
+const htHref = lang === "ht" ? canonicalPath : (alternatePath ?? homePath("ht"));
+const frHref = lang === "fr" ? canonicalPath : (alternatePath ?? homePath("fr"));
+---
+
+<!doctype html>
+<html lang={copy.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        var key = "cleventech-theme";
+        var stored = localStorage.getItem(key);
+        var theme =
+          stored === "dark" || stored === "light"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <link rel="alternate" hreflang={other} href={alternate} />
+    <link rel="alternate" hreflang="x-default" href={absoluteUrl(homePath("ht"))} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={copy.ogLocale} />
+    <meta property="og:locale:alternate" content={ui[other].ogLocale} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{copy.skip}</a>
+    <Header lang={lang} htHref={htHref} frHref={frHref} isHome={isHome} />
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <script is:inline>
+      (function () {
+        var key = "cleventech-theme";
+        var root = document.documentElement;
+        function apply(theme) {
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+          localStorage.setItem(key, theme);
+          document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+            var active = btn.getAttribute("data-set-theme") === theme;
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+        }
+        apply(root.dataset.theme || "light");
+        document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            apply(btn.getAttribute("data-set-theme"));
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

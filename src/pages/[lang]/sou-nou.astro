@@ -1,0 +1,42 @@
+---
+import Base from "../../layouts/Base.astro";
+import { isLocale, locales, ui, type Locale } from "../../config";
+import { aboutPath, homePath, otherLocale } from "../../lib/site";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const langParam = Astro.params.lang;
+if (!langParam || !isLocale(langParam)) {
+  return Astro.redirect(homePath("ht"));
+}
+
+const lang = langParam as Locale;
+const copy = ui[lang];
+---
+
+<Base
+  lang={lang}
+  title={copy.aboutTitle}
+  description={copy.aboutBody}
+  canonicalPath={aboutPath(lang)}
+  alternatePath={aboutPath(otherLocale(lang))}
+>
+  <article class="article">
+    <header class="article-head">
+      <div class="rail">
+        <nav class="meta" aria-label={copy.home}>
+          <a href={homePath(lang)}>{copy.home}</a>
+        </nav>
+        <p class="kicker">{lang.toUpperCase()}</p>
+      </div>
+      <div class="article-lead">
+        <h1>{copy.aboutTitle}</h1>
+      </div>
+    </header>
+    <div class="prose">
+      <p>{copy.aboutBody}</p>
+    </div>
+  </article>
+</Base>
